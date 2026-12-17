@@ -1,0 +1,423 @@
+[
+  {
+    "$lookup": {
+      "from": "delivery_performance",
+      "localField": "order_id",
+      "foreignField": "order_id",
+      "as": "delivery"
+    }
+  },
+  {
+    "$lookup": {
+      "from": "customer_feedback",
+      "localField": "order_id",
+      "foreignField": "order_id",
+      "as": "feedback"
+    }
+  },
+  {
+    "$lookup": {
+      "from": "order_items",
+      "localField": "order_id",
+      "foreignField": "order_id",
+      "as": "items"
+    }
+  },
+  {
+    "$set": {
+      "status": {
+        "$arrayElemAt": [
+          "$delivery.delivery_status",
+          0
+        ]
+      },
+      "validFeedback": {
+        "$filter": {
+          "input": "$feedback",
+          "as": "f",
+          "cond": {
+            "$eq": [
+              "$$f.customer_id",
+              "$customer_id"
+            ]
+          }
+        }
+      }
+    }
+  },
+  {
+    "$set": {
+      "rating": {
+        "$avg": "$validFeedback.rating"
+      },
+      "validDelivery": {
+        "$and": [
+          {
+            "$eq": [
+              {
+                "$size": "$delivery"
+              },
+              1
+            ]
+          },
+          {
+            "$in": [
+              "$status",
+              [
+                "On Time",
+                "Slightly Delayed",
+                "Significantly Delayed"
+              ]
+            ]
+          }
+        ]
+      }
+    }
+  },
+  {
+    "$group": {
+      "_id": {
+        "$dateTrunc": {
+          "date": "$order_date",
+          "unit": "month"
+        }
+      },
+      "total_orders": {
+        "$sum": 1
+      },
+      "units_sold": {
+        "$sum": {
+          "$sum": "$items.quantity"
+        }
+      },
+      "matched_orders": {
+        "$sum": {
+          "$cond": [
+            "$validDelivery",
+            1,
+            0
+          ]
+        }
+      },
+      "delayed_orders": {
+        "$sum": {
+          "$cond": [
+            {
+              "$and": [
+                "$validDelivery",
+                {
+                  "$in": [
+                    "$status",
+                    [
+                      "Slightly Delayed",
+                      "Significantly Delayed"
+                    ]
+                  ]
+                }
+              ]
+            },
+            1,
+            0
+          ]
+        }
+      },
+      "rated_orders": {
+        "$sum": {
+          "$cond": [
+            {
+              "$isNumber": "$rating"
+            },
+            1,
+            0
+          ]
+        }
+      },
+      "average_rating": {
+        "$avg": "$rating"
+      }
+    }
+  },
+  {
+    "$lookup": {
+      "from": "inventory",
+      "let": {
+        "start": "$_id"
+      },
+      "pipeline": [
+        {
+          "$match": {
+            "$expr": {
+              "$and": [
+                {
+                  "$eq": [
+                    {
+                      "$type": "$date"
+                    },
+                    "date"
+                  ]
+                },
+                {
+                  "$gte": [
+                    "$date",
+                    "$$start"
+                  ]
+                },
+                {
+                  "$lt": [
+                    "$date",
+                    {
+                      "$dateAdd": {
+                        "startDate": "$$start",
+                        "unit": "month",
+                        "amount": 1
+                      }
+                    }
+                  ]
+                },
+                {
+                  "$isNumber": "$stock_received"
+                },
+                {
+                  "$isNumber": "$damaged_stock"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "$group": {
+            "_id": null,
+            "stock_received": {
+              "$sum": "$stock_received"
+            },
+            "damaged_stock": {
+              "$sum": "$damaged_stock"
+            },
+            "inventory_records": {
+              "$sum": 1
+            }
+          }
+        }
+      ],
+      "as": "inv"
+    }
+  },
+  {
+    "$lookup": {
+      "from": "marketing_performance",
+      "let": {
+        "start": "$_id"
+      },
+      "pipeline": [
+        {
+          "$match": {
+            "$expr": {
+              "$and": [
+                {
+                  "$gte": [
+                    "$date",
+                    "$$start"
+                  ]
+                },
+                {
+                  "$lt": [
+                    "$date",
+                    {
+                      "$dateAdd": {
+                        "startDate": "$$start",
+                        "unit": "month",
+                        "amount": 1
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        {
+          "$group": {
+            "_id": null,
+            "marketing_spend": {
+              "$sum": "$spend"
+            },
+            "marketing_revenue": {
+              "$sum": "$revenue_generated"
+            },
+            "conversions": {
+              "$sum": "$conversions"
+            }
+          }
+        }
+      ],
+      "as": "mkt"
+    }
+  },
+  {
+    "$unwind": {
+      "path": "$inv",
+      "preserveNullAndEmptyArrays": true
+    }
+  },
+  {
+    "$unwind": {
+      "path": "$mkt",
+      "preserveNullAndEmptyArrays": true
+    }
+  },
+  {
+    "$project": {
+      "_id": 0,
+      "month": {
+        "$dateToString": {
+          "format": "%Y-%m",
+          "date": "$_id"
+        }
+      },
+      "total_orders": 1,
+      "units_sold": 1,
+      "matched_orders": 1,
+      "delayed_orders": 1,
+      "rated_orders": 1,
+      "delay_rate": {
+        "$cond": [
+          {
+            "$gt": [
+              "$matched_orders",
+              0
+            ]
+          },
+          {
+            "$round": [
+              {
+                "$multiply": [
+                  {
+                    "$divide": [
+                      "$delayed_orders",
+                      "$matched_orders"
+                    ]
+                  },
+                  100
+                ]
+              },
+              2
+            ]
+          },
+          null
+        ]
+      },
+      "average_rating": {
+        "$round": [
+          "$average_rating",
+          2
+        ]
+      },
+      "stock_received": {
+        "$ifNull": [
+          "$inv.stock_received",
+          null
+        ]
+      },
+      "damaged_stock": {
+        "$ifNull": [
+          "$inv.damaged_stock",
+          null
+        ]
+      },
+      "inventory_records": {
+        "$ifNull": [
+          "$inv.inventory_records",
+          0
+        ]
+      },
+      "inventory_data_available": {
+        "$gt": [
+          {
+            "$ifNull": [
+              "$inv.inventory_records",
+              0
+            ]
+          },
+          0
+        ]
+      },
+      "damage_rate": {
+        "$cond": [
+          {
+            "$gt": [
+              "$inv.stock_received",
+              0
+            ]
+          },
+          {
+            "$round": [
+              {
+                "$multiply": [
+                  {
+                    "$divide": [
+                      "$inv.damaged_stock",
+                      "$inv.stock_received"
+                    ]
+                  },
+                  100
+                ]
+              },
+              2
+            ]
+          },
+          null
+        ]
+      },
+      "marketing_spend": {
+        "$round": [
+          "$mkt.marketing_spend",
+          2
+        ]
+      },
+      "marketing_revenue": {
+        "$round": [
+          "$mkt.marketing_revenue",
+          2
+        ]
+      },
+      "conversions": {
+        "$ifNull": [
+          "$mkt.conversions",
+          null
+        ]
+      },
+      "roas": {
+        "$cond": [
+          {
+            "$gt": [
+              "$mkt.marketing_spend",
+              0
+            ]
+          },
+          {
+            "$round": [
+              {
+                "$multiply": [
+                  {
+                    "$divide": [
+                      "$mkt.marketing_revenue",
+                      "$mkt.marketing_spend"
+                    ]
+                  },
+                  1
+                ]
+              },
+              2
+            ]
+          },
+          null
+        ]
+      }
+    }
+  },
+  {
+    "$sort": {
+      "month": 1
+    }
+  }
+]

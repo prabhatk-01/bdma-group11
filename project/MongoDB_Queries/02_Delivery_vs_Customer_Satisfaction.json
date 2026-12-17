@@ -1,0 +1,115 @@
+[
+  {
+    "$lookup": {
+      "from": "delivery_performance",
+      "localField": "order_id",
+      "foreignField": "order_id",
+      "as": "delivery"
+    }
+  },
+  {
+    "$lookup": {
+      "from": "customer_feedback",
+      "localField": "order_id",
+      "foreignField": "order_id",
+      "as": "feedback"
+    }
+  },
+  {
+    "$set": {
+      "status": {
+        "$arrayElemAt": [
+          "$delivery.delivery_status",
+          0
+        ]
+      },
+      "validFeedback": {
+        "$filter": {
+          "input": "$feedback",
+          "as": "f",
+          "cond": {
+            "$eq": [
+              "$$f.customer_id",
+              "$customer_id"
+            ]
+          }
+        }
+      }
+    }
+  },
+  {
+    "$set": {
+      "rating": {
+        "$avg": "$validFeedback.rating"
+      },
+      "validDelivery": {
+        "$and": [
+          {
+            "$eq": [
+              {
+                "$size": "$delivery"
+              },
+              1
+            ]
+          },
+          {
+            "$in": [
+              "$status",
+              [
+                "On Time",
+                "Slightly Delayed",
+                "Significantly Delayed"
+              ]
+            ]
+          }
+        ]
+      }
+    }
+  },
+  {
+    "$match": {
+      "validDelivery": true
+    }
+  },
+  {
+    "$group": {
+      "_id": "$status",
+      "total_orders": {
+        "$sum": 1
+      },
+      "rated_orders": {
+        "$sum": {
+          "$cond": [
+            {
+              "$isNumber": "$rating"
+            },
+            1,
+            0
+          ]
+        }
+      },
+      "average_rating": {
+        "$avg": "$rating"
+      }
+    }
+  },
+  {
+    "$project": {
+      "_id": 0,
+      "delivery_status": "$_id",
+      "total_orders": 1,
+      "rated_orders": 1,
+      "average_rating": {
+        "$round": [
+          "$average_rating",
+          2
+        ]
+      }
+    }
+  },
+  {
+    "$sort": {
+      "delivery_status": 1
+    }
+  }
+]

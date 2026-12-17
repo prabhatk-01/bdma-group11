@@ -1,0 +1,180 @@
+[
+  {
+    "$lookup": {
+      "from": "delivery_performance",
+      "localField": "order_id",
+      "foreignField": "order_id",
+      "as": "delivery"
+    }
+  },
+  {
+    "$lookup": {
+      "from": "customer_feedback",
+      "localField": "order_id",
+      "foreignField": "order_id",
+      "as": "feedback"
+    }
+  },
+  {
+    "$set": {
+      "status": {
+        "$arrayElemAt": [
+          "$delivery.delivery_status",
+          0
+        ]
+      },
+      "validFeedback": {
+        "$filter": {
+          "input": "$feedback",
+          "as": "f",
+          "cond": {
+            "$eq": [
+              "$$f.customer_id",
+              "$customer_id"
+            ]
+          }
+        }
+      }
+    }
+  },
+  {
+    "$set": {
+      "rating": {
+        "$avg": "$validFeedback.rating"
+      },
+      "validDelivery": {
+        "$and": [
+          {
+            "$eq": [
+              {
+                "$size": "$delivery"
+              },
+              1
+            ]
+          },
+          {
+            "$in": [
+              "$status",
+              [
+                "On Time",
+                "Slightly Delayed",
+                "Significantly Delayed"
+              ]
+            ]
+          }
+        ]
+      }
+    }
+  },
+  {
+    "$group": {
+      "_id": {
+        "$dateTrunc": {
+          "date": "$order_date",
+          "unit": "month"
+        }
+      },
+      "total_orders": {
+        "$sum": 1
+      },
+      "matched_orders": {
+        "$sum": {
+          "$cond": [
+            "$validDelivery",
+            1,
+            0
+          ]
+        }
+      },
+      "delayed_orders": {
+        "$sum": {
+          "$cond": [
+            {
+              "$and": [
+                "$validDelivery",
+                {
+                  "$in": [
+                    "$status",
+                    [
+                      "Slightly Delayed",
+                      "Significantly Delayed"
+                    ]
+                  ]
+                }
+              ]
+            },
+            1,
+            0
+          ]
+        }
+      },
+      "rated_orders": {
+        "$sum": {
+          "$cond": [
+            {
+              "$isNumber": "$rating"
+            },
+            1,
+            0
+          ]
+        }
+      },
+      "average_rating": {
+        "$avg": "$rating"
+      }
+    }
+  },
+  {
+    "$project": {
+      "_id": 0,
+      "month": {
+        "$dateToString": {
+          "format": "%Y-%m",
+          "date": "$_id"
+        }
+      },
+      "total_orders": 1,
+      "matched_orders": 1,
+      "delayed_orders": 1,
+      "rated_orders": 1,
+      "delay_rate": {
+        "$cond": [
+          {
+            "$gt": [
+              "$matched_orders",
+              0
+            ]
+          },
+          {
+            "$round": [
+              {
+                "$multiply": [
+                  {
+                    "$divide": [
+                      "$delayed_orders",
+                      "$matched_orders"
+                    ]
+                  },
+                  100
+                ]
+              },
+              2
+            ]
+          },
+          null
+        ]
+      },
+      "average_rating": {
+        "$round": [
+          "$average_rating",
+          2
+        ]
+      }
+    }
+  },
+  {
+    "$sort": {
+      "month": 1
+    }
+  }
+]

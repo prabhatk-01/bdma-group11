@@ -1,0 +1,178 @@
+[
+  {
+    "$lookup": {
+      "from": "order_items",
+      "localField": "order_id",
+      "foreignField": "order_id",
+      "as": "items"
+    }
+  },
+  {
+    "$group": {
+      "_id": {
+        "$dateTrunc": {
+          "date": "$order_date",
+          "unit": "month"
+        }
+      },
+      "total_orders": {
+        "$sum": 1
+      },
+      "units_sold": {
+        "$sum": {
+          "$sum": "$items.quantity"
+        }
+      }
+    }
+  },
+  {
+    "$lookup": {
+      "from": "inventory",
+      "let": {
+        "start": "$_id"
+      },
+      "pipeline": [
+        {
+          "$match": {
+            "$expr": {
+              "$and": [
+                {
+                  "$eq": [
+                    {
+                      "$type": "$date"
+                    },
+                    "date"
+                  ]
+                },
+                {
+                  "$gte": [
+                    "$date",
+                    "$$start"
+                  ]
+                },
+                {
+                  "$lt": [
+                    "$date",
+                    {
+                      "$dateAdd": {
+                        "startDate": "$$start",
+                        "unit": "month",
+                        "amount": 1
+                      }
+                    }
+                  ]
+                },
+                {
+                  "$isNumber": "$stock_received"
+                },
+                {
+                  "$isNumber": "$damaged_stock"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "$group": {
+            "_id": null,
+            "stock_received": {
+              "$sum": "$stock_received"
+            },
+            "damaged_stock": {
+              "$sum": "$damaged_stock"
+            },
+            "inventory_records": {
+              "$sum": 1
+            }
+          }
+        }
+      ],
+      "as": "inv"
+    }
+  },
+  {
+    "$unwind": {
+      "path": "$inv",
+      "preserveNullAndEmptyArrays": true
+    }
+  },
+  {
+    "$project": {
+      "_id": 0,
+      "month": {
+        "$dateToString": {
+          "format": "%Y-%m",
+          "date": "$_id"
+        }
+      },
+      "total_orders": 1,
+      "units_sold": 1,
+      "stock_received": {
+        "$ifNull": [
+          "$inv.stock_received",
+          null
+        ]
+      },
+      "damaged_stock": {
+        "$ifNull": [
+          "$inv.damaged_stock",
+          null
+        ]
+      },
+      "inventory_records": {
+        "$ifNull": [
+          "$inv.inventory_records",
+          0
+        ]
+      },
+      "inventory_data_available": {
+        "$gt": [
+          {
+            "$ifNull": [
+              "$inv.inventory_records",
+              0
+            ]
+          },
+          0
+        ]
+      },
+      "damage_rate": {
+        "$cond": [
+          {
+            "$gt": [
+              "$inv.stock_received",
+              0
+            ]
+          },
+          {
+            "$round": [
+              {
+                "$multiply": [
+                  {
+                    "$divide": [
+                      "$inv.damaged_stock",
+                      "$inv.stock_received"
+                    ]
+                  },
+                  100
+                ]
+              },
+              2
+            ]
+          },
+          null
+        ]
+      }
+    }
+  },
+  {
+    "$sort": {
+      "month": 1
+    }
+  },
+  {
+    "$match": {
+      "inventory_data_available": true
+    }
+  }
+]
