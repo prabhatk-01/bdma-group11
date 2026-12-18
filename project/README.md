@@ -25,7 +25,7 @@ The rates differ by 7.48 percentage points. The average rating was higher in Nov
 ## Team and scope
 
 | Roll | Member | Responsibility |
-|---|---|---|---|
+|---|---|---|
 | 075002 | Aditya Bhardwaj | Sales and category demand |
 | 075029 | Khushboo Gupta | Marketing channels and campaigns |
 | 075050 | Utkarsh Umesh Ghodge | Customer value and retention |
