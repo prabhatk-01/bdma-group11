@@ -7,7 +7,7 @@ FORE School of Management, Gurugram Campus
 
 Review dispatch during hours with frequent delays before adding riders across all busy periods. In the academic dataset, November 2023 had 20 fewer orders than August but 14 more late deliveries. The highest order count alone would have missed the month with the highest delay rate.
 
-[Open the integrated MongoDB dashboard](https://charts.mongodb.com/charts-project-0-iawbqof/public/dashboards/e2e563b7-e259-4377-b278-a7b886ea5d22) · [22 screenshots](Screenshots/) · [Presentation](Group11_DBMS_MongoDB_Project_Key_Insights.pptx) · [Word report](Group11_DBMS_Project_Report.docx)
+[Open the integrated MongoDB dashboard](https://charts.mongodb.com/charts-project-0-iawbqof/public/dashboards/e2e563b7-e259-4377-b278-a7b886ea5d22) · [22 screenshots](Screenshots/) · [Presentation](Group11_DBMS_Project_PPT.pptx) · [Word report](Group11_DBMS_Project_Report.docx)
 
 ## Results for 5,000 orders
 
