@@ -24,14 +24,14 @@ The rates differ by 7.48 percentage points. The average rating was higher in Nov
 
 ## Team and scope
 
-| Roll | Member | Responsibility | Presentation |
+| Roll | Member | Responsibility |
 |---|---|---|---|
-| 075002 | Aditya Bhardwaj | Sales and category demand | Slide 6 |
-| 075029 | Khushboo Gupta | Marketing channels and campaigns | Slide 7 |
-| 075050 | Utkarsh Umesh Ghodge | Customer value and retention | Slide 8 |
-| 075055 | Shrey Gulati | Inventory damage | Slide 9 |
-| 075059 | Prabhat Kumar Parashar | Delivery operations | Slide 10 |
-| Group 11 | All members | Demand, service and customer satisfaction | Slides 11–14 |
+| 075002 | Aditya Bhardwaj | Sales and category demand |
+| 075029 | Khushboo Gupta | Marketing channels and campaigns |
+| 075050 | Utkarsh Umesh Ghodge | Customer value and retention |
+| 075055 | Shrey Gulati | Inventory damage |
+| 075059 | Prabhat Kumar Parashar | Delivery operations |
+| Group 11 | All members | Demand, service and customer satisfaction |
 
 This folder contains the shared analysis. The presentation and report summarise the individual work. Members keep their individual pipelines in their assignment repositories.
 
