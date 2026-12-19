@@ -79,8 +79,8 @@ The project integrates five departmental perspectives to identify operational ch
 | Resource | Link |
 |---|---|
 | Complete Project Folder | [Open](project/) |
-| Project Report (Word) | [Download](project/Group11_DBMS_Project_Report.docx) |
-| Final Presentation (PPT) | [Download](project/Group11_DBMS_Project_PPT.pptx) |
+| Project Report (PDF) | [Download](project/Group11_DBMS_Project_Report.pdf) |
+| Final Presentation (PDF) | [Download](project/Group11_DBMS_Project_PPT.pdf) |
 | Cleaned Dataset | [View](project/Dataset/Cleaned_JSON/) |
 | MongoDB Queries | [View](project/MongoDB_Queries/) |
 | Documentation | [View](project/Documentation/) |
