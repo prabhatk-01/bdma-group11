@@ -9,7 +9,7 @@
 - **Database:** `blinkit_group_project`
 - **Platform:** MongoDB Atlas and MongoDB Charts
 
-[View Project Report](Group11_DBMS_Project_Report.docx) | [View Project Presentation](Group11_DBMS_Project_PPT.pptx) | [View Live Dashboard](https://charts.mongodb.com/charts-project-0-iawbqof/public/dashboards/e2e563b7-e259-4377-b278-a7b886ea5d22)
+[View Project Report](Group11_DBMS_Project_Report.pdf) | [View Project Presentation](Group11_DBMS_Project_PPT.pdf) | [View Live Dashboard](https://charts.mongodb.com/charts-project-0-iawbqof/public/dashboards/e2e563b7-e259-4377-b278-a7b886ea5d22)
 
 ## 1. Project overview
 
@@ -343,8 +343,8 @@ Based on the individual and integrated business analysis, the following recommen
 
 | Resource | Description |
 |---|---|
-| [Project Report](Group11_DBMS_Project_Report.docx) | Complete group project report with analysis, screenshots, findings and recommendations |
-| [Project Presentation](Group11_DBMS_Project_PPT.pptx) | Departmental analysis, integrated dashboard and key business insights |
+| [Project Report](Group11_DBMS_Project_Report.pdf) | Complete group project report with analysis, screenshots, findings and recommendations |
+| [Project Presentation](Group11_DBMS_Project_PPT.pdf) | Departmental analysis, integrated dashboard and key business insights |
 | [Cleaned Dataset](Dataset/Cleaned_JSON/) | Prepared JSON files for MongoDB import |
 | [Data Dictionary](Documentation/Data_Dictionary.md) | Collection fields, data types and descriptions |
 | [Data Cleaning and Validation Log](Documentation/Data_Cleaning_and_Validation_Log.md) | Cleaning activities, validation results and identified issues |
